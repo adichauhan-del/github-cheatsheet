@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Git &amp; GitHub Cheat Sheet for Beginners</title>
+  <meta name="description" content="A clean, beginner-friendly Git and GitHub cheat sheet with copyable terminal commands, search, and practical workflows.">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      --bg: light-dark(#f6f8fa, #0d1117);
+      --bg-subtle: light-dark(#ffffff, #161b22);
+      --bg-elevated: light-dark(#eef2f6, #1c2330);
+      --bg-terminal: light-dark(#161b22, #090d13);
+      --bg-terminal-bar: light-dark(#21262d, #131922);
+      --border: light-dark(#d0d7de, #2b3340);
+      --border-strong: light-dark(#afb8c1, #3b4656);
+
+      --text: light-dark(#1f2328, #e6edf3);
+      --text-muted: light-dark(#59636e, #9198a1);
+      --text-terminal: #e6edf3;
+      --text-terminal-muted: #8b949e;
+
+      --accent: light-dark(#0969da, #58a6ff);
+      --accent-soft: light-dark(rgba(9, 105, 218, 0.1), rgba(88, 166, 255, 0.14));
+      --accent-border: light-dark(rgba(9, 105, 218, 0.3), rgba(88, 166, 255, 0.35));
+      --green: light-dark(#1a7f37, #3fb950);
+      --green-soft: light-dark(rgba(26, 127, 55, 0.12), rgba(63, 185, 80, 0.15));
+      --amber: light-dark(#9a6700, #d29922);
+      --amber-soft: light-dark(rgba(154, 103, 0, 0.1), rgba(210, 153, 34, 0.14));
+      --red: light-dark(#cf222e, #f85149);
+      --red-soft: light-dark(rgba(207, 34, 46, 0.1), rgba(248, 81, 73, 0.14));
+
+      --shadow-sm: light-dark(0 1px 2px rgba(31, 35, 40, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35));
+      --shadow-md: light-dark(0 8px 24px rgba(31, 35, 40, 0.08), 0 8px 24px rgba(0, 0, 0, 0.45));
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --header-h: 64px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 1.25rem);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: light-dark(rgba(246, 248, 250, 0.88), rgba(13, 17, 23, 0.88));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      width: 16px;
+      height: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 2.25rem 0 2.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 0.35rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 38px;
+      padding: 0 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .theme-toggle .icon-sun,
+    .theme-toggle .label-light {
+      display: inline-flex;
+    }
+
+    .theme-toggle .icon-moon,
+    .theme-toggle .label-dark {
+      display: none;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-sun,
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .label-light {
+      display: none;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .icon-moon,
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-toggle .label-dark {
+      display: inline-flex;
+    }
+
+    /* Mobile Top Nav */
+    .mobile-nav {
+      display: none;
+      position: sticky;
+      top: var(--header-h);
+      z-index: 40;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      overflow-x: auto;
+      gap: 0.4rem;
+      scrollbar-width: none;
+    }
+
+    .mobile-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mobile-nav a {
+      flex-shrink: 0;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid transparent;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mobile-nav a:hover,
+    .mobile-nav a.active {
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .mobile-nav a.dimmed,
+    .sidebar-nav a.dimmed {
+      opacity: 0.4;
+    }
+
+    /* Hero */
+    .hero {
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 65%);
+      padding: 3rem 1.25rem 2.5rem;
+    }
+
+    .hero-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-subtitle {
+      margin: 0 auto 1.75rem;
+      max-width: 560px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* Animated Flow: add -> commit -> push */
+    .flow-diagram {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      min-width: 110px;
+      animation: flowPulse 4.5s ease-in-out infinite;
+    }
+
+    .flow-step:nth-child(1) { animation-delay: 0s; }
+    .flow-step:nth-child(3) { animation-delay: 1.5s; }
+    .flow-step:nth-child(5) { animation-delay: 3s; }
+
+    .flow-step code {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .flow-step span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .flow-arrow {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      animation: arrowNudge 4.5s ease-in-out infinite;
+    }
+
+    .flow-arrow:nth-child(2) { animation-delay: 0.4s; }
+    .flow-arrow:nth-child(4) { animation-delay: 1.9s; }
+
+    @keyframes flowPulse {
+      0%, 28%, 100% {
+        border-color: var(--border);
+        transform: translateY(0);
+      }
+      14% {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        transform: translateY(-2px);
+      }
+    }
+
+    @keyframes arrowNudge {
+      0%, 28%, 100% {
+        color: var(--text-muted);
+        transform: translateX(0);
+      }
+      14% {
+        color: var(--accent);
+        transform: translateX(3px);
+      }
+    }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* Sticky Sidebar */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-title {
+      margin: 0 0 0.65rem;
+      padding: 0 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .sidebar-nav a {
+      display: block;
+      padding: 0.42rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sidebar-nav a:hover {
+      text-decoration: none;
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .sidebar-nav a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Cards */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card[hidden] {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-tag {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .card p {
+      margin: 0 0 0.85rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 0.15em 0.4em;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Callouts */
+    .callout {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      font-size: 0.94rem;
+    }
+
+    .callout.warning {
+      border-color: light-dark(rgba(154, 103, 0, 0.35), rgba(210, 153, 34, 0.4));
+      background: var(--amber-soft);
+    }
+
+    .callout.danger {
+      border-color: light-dark(rgba(207, 34, 46, 0.35), rgba(248, 81, 73, 0.4));
+      background: var(--red-soft);
+    }
+
+    /* Terminal Code Blocks */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 0.85rem 0;
+    }
+
+    .terminal {
+      border-radius: var(--radius-md);
+      background: var(--bg-terminal);
+      border: 1px solid light-dark(#30363d, #2b3340);
+      overflow: hidden;
+      color: var(--text-terminal);
+    }
+
+    .terminal[hidden] {
+      display: none;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.45rem 0.75rem;
+      background: var(--bg-terminal-bar);
+      border-bottom: 1px solid #2b3340;
+    }
+
+    .terminal-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .terminal-dots {
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .terminal-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .terminal-dots span:nth-child(1) { background: #ff5f56; }
+    .terminal-dots span:nth-child(2) { background: #ffbd2e; }
+    .terminal-dots span:nth-child(3) { background: #27c93f; }
+
+    .terminal-label {
+      font-size: 0.78rem;
+      color: var(--text-terminal-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-inline-size: 24px;
+      min-block-size: 28px;
+      padding: 0.2rem 0.6rem;
+      border-radius: 5px;
+      border: 1px solid #3b4656;
+      background: #1c2330;
+      color: #e6edf3;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .copy-button:hover {
+      background: #283244;
+      border-color: #58a6ff;
+    }
+
+    .copy-button .icon-check {
+      display: none;
+    }
+
+    .copy-button[data-copied] {
+      border-color: #3fb950;
+      color: #3fb950;
+    }
+
+    .copy-button[data-copied] .icon-copy {
+      display: none;
+    }
+
+    .copy-button[data-copied] .icon-check {
+      display: inline-flex;
+    }
+
+    .copy-button[data-failed] {
+      border-color: #f85149;
+      color: #f85149;
+    }
+
+    .tip {
+      position: absolute;
+      right: calc(100% + 0.45rem);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: #090d13;
+      border: 1px solid #3b4656;
+      color: #e6edf3;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+    }
+
+    .terminal pre {
+      margin: 0;
+      padding: 0.85rem 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--text-terminal);
+    }
+
+    .terminal code {
+      font-family: inherit;
+    }
+
+    .prompt-sign {
+      color: #3fb950;
+      user-select: none;
+      margin-right: 0.5rem;
+    }
+
+    /* Responsive Tables */
+    .table-wrapper {
+      margin: 1rem 0 0;
+      overflow-x: auto;
+      max-inline-size: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+    }
+
+    table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    caption {
+      text-align: left;
+      padding: 0.65rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    thead th {
+      background: var(--bg-elevated);
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+
+    tbody th {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tbody tr[hidden] {
+      display: none;
+    }
+
+    /* Flow steps list */
+    .step-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 0.75rem 0;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .step-pill {
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .step-sep {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* Empty search state */
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    .empty-state button {
+      margin-top: 0.75rem;
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding-top: 1.25rem;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .brand-text {
+        display: none;
+      }
+
+      .theme-toggle .label-light,
+      .theme-toggle .label-dark {
+        display: none !important;
+      }
+
+      .card {
+        padding: 1.1rem;
+      }
+
+      .flow-diagram {
+        width: 100%;
+      }
+
+      .flow-step {
+        flex: 1 1 80px;
+        min-width: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .flow-step,
+      .flow-arrow {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge" aria-hidden="true">git</span>
+        <span class="brand-text">Git &amp; GitHub Cheat Sheet</span>
+      </a>
+
+      <div class="header-controls">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M10.68 11.74a6 6 0 0 1-7.922-8.982 6 6 0 0 1 8.982 7.922l3.04 3.04a.749.749 0 0 1-.326 1.275.749.749 0 0 1-.734-.215ZM11.5 7a4.499 4.499 0 1 0-8.997 0A4.499 4.499 0 0 0 11.5 7Z"/>
+          </svg>
+          <label for="search-input" class="sr-only">Search commands and topics</label>
+          <input id="search-input" class="search-input" type="search" placeholder="Search commands or topics... ( / )" autocomplete="off">
+          <button id="search-clear" class="search-clear" type="button" aria-label="Clear search">&times;</button>
+        </div>
+
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+          <span class="icon-sun" aria-hidden="true">&#9728;</span>
+          <span class="label-light">Light</span>
+          <span class="icon-moon" aria-hidden="true">&#9790;</span>
+          <span class="label-dark">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" aria-label="Quick topic navigation">
+    <a href="#basics">Basics</a>
+    <a href="#setup">Setup</a>
+    <a href="#new-project">New Project</a>
+    <a href="#everyday">Everyday Work</a>
+    <a href="#branches">Branches</a>
+    <a href="#pull-requests">Pull Requests</a>
+    <a href="#forks">Other People's Repos</a>
+    <a href="#conflicts">Merge Conflicts</a>
+    <a href="#mistakes">Fixing Mistakes</a>
+    <a href="#errors">Common Errors</a>
+    <a href="#safety">Safety</a>
+  </nav>
+
+  <section id="top" class="hero">
+    <div class="hero-inner">
+      <div class="hero-eyebrow">Beginner Reference</div>
+      <h1>Git &amp; GitHub Cheat Sheet for Beginners</h1>
+      <p class="hero-subtitle">Git saves versions of your project on your computer. GitHub keeps a copy online.</p>
+
+      <div class="flow-diagram" aria-label="Git workflow: add, then commit, then push">
+        <div class="flow-step">
+          <code>add</code>
+          <span>pick files</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <div class="flow-step">
+          <code>commit</code>
+          <span>save with a note</span>
+        </div>
+        <span class="flow-arrow" aria-hidden="true">&rarr;</span>
+        <div class="flow-step">
+          <code>push</code>
+          <span>send</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <aside class="sidebar" aria-label="Topic navigation">
+      <h2 class="sidebar-title">Topics</h2>
+      <nav class="sidebar-nav">
+        <a href="#basics">Basics</a>
+        <a href="#setup">Setup</a>
+        <a href="#new-project">Push a New Project</a>
+        <a href="#everyday">Everyday Work</a>
+        <a href="#branches">Branches</a>
+        <a href="#pull-requests">Pull Requests</a>
+        <a href="#forks">Other People's Repos</a>
+        <a href="#conflicts">Merge Conflicts</a>
+        <a href="#mistakes">Fixing Mistakes</a>
+        <a href="#errors">Common Errors</a>
+        <a href="#safety">Safety</a>
+      </nav>
+    </aside>
+
+    <div class="cards" id="cards-container">
+      <!-- BASICS -->
+      <article class="card" id="basics" data-topic="basics words repository commit branch origin fork pull request flow">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Basics</h2>
+            <span class="card-tag">Core concepts</span>
+          </div>
+        </div>
+        <p>Git saves versions of your project on your computer. GitHub keeps a copy online.</p>
+        <p><strong>Flow:</strong> add (pick files) &gt; commit (save with a note) &gt; push (send).</p>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="words-caption">
+          <table>
+            <caption id="words-caption">Words</caption>
+            <thead>
+              <tr>
+                <th scope="col">Word</th>
+                <th scope="col">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code class="inline-code">repository</code></th>
+                <td>project folder</td>
+              </tr>
+              <tr>
+                <th scope="row"><code class="inline-code">commit</code></th>
+                <td>save point</td>
+              </tr>
+              <tr>
+                <th scope="row"><code class="inline-code">branch</code></th>
+                <td>safe copy to try things</td>
+              </tr>
+              <tr>
+                <th scope="row"><code class="inline-code">origin</code></th>
+                <td>your repo on GitHub</td>
+              </tr>
+              <tr>
+                <th scope="row"><code class="inline-code">fork</code></th>
+                <td>your copy of someone's repo</td>
+              </tr>
+              <tr>
+                <th scope="row"><code class="inline-code">pull request</code></th>
+                <td>asking to add your work</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SETUP -->
+      <article class="card" id="setup" data-topic="setup install config version user.name user.email defaultBranch gh auth login">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Setup</h2>
+            <span class="card-tag">First-time config</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Check Git version</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-version" aria-label="Copy git --version">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-version">git --version</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Set your name</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-name" aria-label="Copy git config user.name">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-name">git config --global user.name "Your Name"</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Set your email</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-email" aria-label="Copy git config user.email">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-email">git config --global user.email "you@example.com"</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Set default branch to main</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-default-branch" aria-label="Copy git config init.defaultBranch main">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-default-branch">git config --global init.defaultBranch main</code></pre>
+          </div>
+        </div>
+
+        <div class="callout">
+          GitHub does not accept your password for push. Use browser sign-in, a token, SSH or <code class="inline-code">gh auth login</code>.
+        </div>
+      </article>
+
+      <!-- PUSH A NEW PROJECT -->
+      <article class="card" id="new-project" data-topic="push a new project init add commit branch remote origin clone">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Push a New Project</h2>
+            <span class="card-tag">Create an empty GitHub repo first</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Initialize a new Git repo</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-init" aria-label="Copy git init">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-init">git init</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Stage all files</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-new-add" aria-label="Copy git add .">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-new-add">git add .</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Save first commit</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-new-commit" aria-label="Copy git commit Initial commit">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-new-commit">git commit -m "Initial commit"</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Rename current branch to main</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-branch-m" aria-label="Copy git branch -M main">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-branch-m">git branch -M main</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Connect to your GitHub repo</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-remote-add" aria-label="Copy git remote add origin">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-remote-add">git remote add origin https://github.com/USERNAME/REPO.git</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Push to GitHub</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-push-u" aria-label="Copy git push -u origin main">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-push-u">git push -u origin main</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Existing repo</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-clone" aria-label="Copy git clone URL">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-clone">git clone URL</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- EVERYDAY WORK -->
+      <article class="card" id="everyday" data-topic="everyday work pull status add commit push untracked changes ahead behind clean">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Everyday Work</h2>
+            <span class="card-tag">Daily loop</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Bring the newest work to you</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-pull" aria-label="Copy git pull">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-pull">git pull</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">What is going on? changes nothing</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-status" aria-label="Copy git status">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-status">git status</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Pick all changed files</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-day-add" aria-label="Copy git add .">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-day-add">git add .</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Save with a note</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-day-commit" aria-label="Copy git commit Add login page">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-day-commit">git commit -m "Add login page"</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Send to GitHub</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-day-push" aria-label="Copy git push">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-day-push">git push</code></pre>
+          </div>
+        </div>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="status-caption">
+          <table>
+            <caption id="status-caption">Status messages</caption>
+            <thead>
+              <tr>
+                <th scope="col">Message</th>
+                <th scope="col">Next step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Untracked files or Changes not staged</th>
+                <td><code class="inline-code">git add .</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Changes to be committed</th>
+                <td><code class="inline-code">git commit</code></td>
+              </tr>
+              <tr>
+                <th scope="row">branch is ahead</th>
+                <td><code class="inline-code">git push</code></td>
+              </tr>
+              <tr>
+                <th scope="row">branch is behind</th>
+                <td><code class="inline-code">git pull</code></td>
+              </tr>
+              <tr>
+                <th scope="row">working tree clean</th>
+                <td>nothing to save</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- BRANCHES -->
+      <article class="card" id="branches" data-topic="branches git branch switch -c feature/login main push -u -d">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Branches</h2>
+            <span class="card-tag">Safe copies</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">List branches</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-branch-list" aria-label="Copy git branch">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-branch-list">git branch</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Create and switch to a new branch</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-switch-c" aria-label="Copy git switch -c feature/login">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-switch-c">git switch -c feature/login</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Switch back to main</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-switch-main" aria-label="Copy git switch main">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-switch-main">git switch main</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Push new branch to GitHub</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-push-feature" aria-label="Copy git push -u origin feature/login">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-push-feature">git push -u origin feature/login</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Delete merged branch</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-branch-d" aria-label="Copy git branch -d feature/login">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-branch-d">git branch -d feature/login</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- PULL REQUESTS -->
+      <article class="card" id="pull-requests" data-topic="pull requests compare base main merge switch pull">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Pull Requests</h2>
+            <span class="card-tag">Share &amp; review</span>
+          </div>
+        </div>
+
+        <div class="step-flow" aria-label="Pull request steps">
+          <span class="step-pill">Push your branch</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">click Compare &amp; pull request</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">base is main, compare is your branch</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">add title and description</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">Create pull request</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">push fixes to the same branch</span>
+          <span class="step-sep">&gt;</span>
+          <span class="step-pill">Merge</span>
+        </div>
+
+        <p>After merging, update your local <code class="inline-code">main</code> branch:</p>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Switch to main and pull</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-pr-after" aria-label="Copy git switch main and git pull">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-pr-after">git switch main
+git pull</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- OTHER PEOPLE'S REPOS -->
+      <article class="card" id="forks" data-topic="other people's repos fork clone upstream remote add pull push">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Other People's Repos</h2>
+            <span class="card-tag">Contributing with forks</span>
+          </div>
+        </div>
+
+        <p>Fork on GitHub, clone your fork, then:</p>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Add original repo as upstream</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-upstream" aria-label="Copy git remote add upstream">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-upstream">git remote add upstream https://github.com/ORIGINAL-OWNER/REPO.git</code></pre>
+          </div>
+        </div>
+
+        <p>Make a branch, commit, push, open a pull request.</p>
+        <p><strong>Update your fork:</strong></p>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Sync fork with upstream</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-sync-fork" aria-label="Copy commands to update your fork">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-sync-fork">git switch main
+git pull upstream main
+git push origin main</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- MERGE CONFLICTS -->
+      <article class="card" id="conflicts" data-topic="merge conflicts fetch origin merge abort">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Merge Conflicts</h2>
+            <span class="card-tag">Two people changed the same line</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Fetch latest changes</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-fetch" aria-label="Copy git fetch origin">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-fetch">git fetch origin</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Merge origin/main</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-merge" aria-label="Copy git merge origin/main">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-merge">git merge origin/main</code></pre>
+          </div>
+        </div>
+
+        <p>Edit the file, keep what you want, delete the <code class="inline-code">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="inline-code">=======</code> and <code class="inline-code">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines, then <code class="inline-code">git add .</code>, <code class="inline-code">git commit</code>, <code class="inline-code">git push</code>.</p>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Cancel merge</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-merge-abort" aria-label="Copy git merge --abort">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-merge-abort">git merge --abort</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- FIXING MISTAKES -->
+      <article class="card" id="mistakes" data-topic="fixing mistakes restore staged amend reset soft HEAD~1 revert stash pop log oneline graph">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Fixing Mistakes</h2>
+            <span class="card-tag">Undo &amp; history</span>
+          </div>
+        </div>
+
+        <div class="cmd-list">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Unstage</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-unstage" aria-label="Copy git restore --staged file">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-unstage">git restore --staged file</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Discard edits (permanent)</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-discard" aria-label="Copy git restore file">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-discard">git restore file</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Change last message (not pushed)</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-amend" aria-label="Copy git commit --amend">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-amend">git commit --amend -m "New message"</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Undo last commit, keep changes (not pushed)</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-reset-soft" aria-label="Copy git reset --soft HEAD~1">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-reset-soft">git reset --soft HEAD~1</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Undo a pushed commit</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-revert" aria-label="Copy git revert COMMIT_ID">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-revert">git revert COMMIT_ID</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Set work aside</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-stash" aria-label="Copy git stash">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-stash">git stash</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">Bring stashed work back</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-stash-pop" aria-label="Copy git stash pop">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-stash-pop">git stash pop</code></pre>
+          </div>
+
+          <div class="terminal">
+            <div class="terminal-bar">
+              <div class="terminal-meta">
+                <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <span class="terminal-label">History</span>
+              </div>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="cmd-log" aria-label="Copy git log --oneline --graph">
+                  <span class="icon-copy" aria-hidden="true">&#128203;</span>
+                  <span class="icon-check" aria-hidden="true">&#10003;</span>
+                  <span>Copy</span>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+            <pre tabindex="0"><span class="prompt-sign">$</span><code id="cmd-log">git log --oneline --graph</code></pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- COMMON ERRORS -->
+      <article class="card" id="errors" data-topic="common errors rejected fetch first pull no-rebase remote origin already exists set-url not a git repository src refspec main authentication failed">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Common Errors</h2>
+            <span class="card-tag">Quick fixes</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="errors-caption">
+          <table>
+            <caption id="errors-caption">Error messages and fixes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Error</th>
+                <th scope="col">Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">rejected, fetch first</th>
+                <td><code class="inline-code">git pull --no-rebase</code>, then push</td>
+              </tr>
+              <tr>
+                <th scope="row">remote origin already exists</th>
+                <td><code class="inline-code">git remote set-url origin URL</code></td>
+              </tr>
+              <tr>
+                <th scope="row">not a git repository</th>
+                <td><code class="inline-code">cd</code> into the project folder</td>
+              </tr>
+              <tr>
+                <th scope="row">src refspec main does not match any</th>
+                <td>make a commit first</td>
+              </tr>
+              <tr>
+                <th scope="row">Authentication failed</th>
+                <td>sign in again</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SAFETY -->
+      <article class="card" id="safety" data-topic="safety passwords api keys env .gitignore push --force">
+        <div class="card-header">
+          <div class="card-title-wrap">
+            <h2 class="card-title">Safety</h2>
+            <span class="card-tag">Keep secrets safe</span>
+          </div>
+        </div>
+
+        <div class="callout danger">
+          Never commit passwords, API keys or <code class="inline-code">.env</code> files; revoke any key that gets pushed. Add <code class="inline-code">.gitignore</code> first. Avoid <code class="inline-code">git push --force</code> on shared branches.
+        </div>
+      </article>
+
+      <div id="empty-state" class="empty-state" role="status">
+        <p>No matching commands or topics found.</p>
+        <button id="empty-reset" type="button">Reset search</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Git &amp; GitHub Cheat Sheet for Beginners</span>
+      <a href="https://github.com/adichauhan-del/github-cheatsheet" target="_blank" rel="noopener noreferrer">
+        github.com/adichauhan-del/github-cheatsheet
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle (dark default, light/dark override)
+    (() => {
+      const meta = document.querySelector('meta[name="color-scheme"]');
+      const toggle = document.getElementById('theme-toggle');
+
+      function applyScheme(scheme) {
+        meta.content = scheme;
+      }
+
+      toggle.addEventListener('click', () => {
+        const next = meta.content === 'light' ? 'dark' : 'light';
+        applyScheme(next);
+        try {
+          localStorage.setItem('color-scheme', next);
+        } catch {}
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'color-scheme' && (event.newValue === 'light' || event.newValue === 'dark')) {
+          applyScheme(event.newValue);
+        }
+      });
+    })();
+
+    // Copy buttons (Invoker Commands + click fallback + Async Clipboard + legacyCopy fallback)
+    (() => {
+      const timers = new WeakMap();
+      let lastMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+
+      function report(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(timers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+        let message = ok ? 'Copied' : 'Copy failed';
+        if (message === lastMessage) message += '\u00A0';
+        lastMessage = message;
+        tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          tip.textContent = message;
+        });
+        timers.set(button, setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 1800));
+      }
+
+      async function copy(button, target) {
+        const text = target.innerText.trim();
+        if (!text) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else if (!legacyCopy(text)) {
+            throw new Error('Copy failed');
+          }
+          report(button, true);
+        } catch {
+          if (legacyCopy(text)) {
+            report(button, true);
+          } else {
+            report(button, false);
+          }
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener('command', (event) => {
+          if (event.command === '--copy' && event.target) {
+            copy(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute('commandfor'));
+          if (target) copy(button, target);
+        });
+      }
+    })();
+
+    // Search filter + active nav tracking
+    (() => {
+      const searchInput = document.getElementById('search-input');
+      const searchClear = document.getElementById('search-clear');
+      const emptyState = document.getElementById('empty-state');
+      const emptyReset = document.getElementById('empty-reset');
+      const cards = Array.from(document.querySelectorAll('#cards-container .card'));
+      const navLinks = Array.from(document.querySelectorAll('.sidebar-nav a, .mobile-nav a'));
+
+      function filterContent() {
+        const query = searchInput.value.trim().toLowerCase();
+        searchClear.classList.toggle('visible', query.length > 0);
+        let visibleCards = 0;
+
+        cards.forEach((card) => {
+          if (!query) {
+            card.hidden = false;
+            card.querySelectorAll('.terminal, tbody tr').forEach((el) => {
+              el.hidden = false;
+            });
+            visibleCards++;
+            return;
+          }
+
+          const cardTitle = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
+          const cardTopic = (card.dataset.topic || '').toLowerCase();
+          const cardText = card.textContent.toLowerCase();
+
+          const titleMatches = cardTitle.includes(query) || cardTopic.includes(query);
+          const terminals = Array.from(card.querySelectorAll('.terminal'));
+          const rows = Array.from(card.querySelectorAll('tbody tr'));
+
+          let anyChildMatch = false;
+
+          if (terminals.length > 0 || rows.length > 0) {
+            terminals.forEach((term) => {
+              const match = titleMatches || term.textContent.toLowerCase().includes(query);
+              term.hidden = !match;
+              if (match) anyChildMatch = true;
+            });
+
+            rows.forEach((row) => {
+              const match = titleMatches || row.textContent.toLowerCase().includes(query);
+              row.hidden = !match;
+              if (match) anyChildMatch = true;
+            });
+          }
+
+          const showCard = titleMatches || anyChildMatch || cardText.includes(query);
+          card.hidden = !showCard;
+          if (showCard) visibleCards++;
+        });
+
+        navLinks.forEach((link) => {
+          const targetId = link.getAttribute('href').slice(1);
+          const targetCard = document.getElementById(targetId);
+          link.classList.toggle('dimmed', Boolean(targetCard && targetCard.hidden));
+        });
+
+        emptyState.classList.toggle('visible', visibleCards === 0);
+      }
+
+      searchInput.addEventListener('input', filterContent);
+      searchClear.addEventListener('click', () => {
+        searchInput.value = '';
+        filterContent();
+        searchInput.focus();
+      });
+      emptyReset.addEventListener('click', () => {
+        searchInput.value = '';
+        filterContent();
+        searchInput.focus();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === '/' && document.activeElement !== searchInput && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          event.preventDefault();
+          searchInput.focus();
+        } else if (event.key === 'Escape' && document.activeElement === searchInput && searchInput.value) {
+          searchInput.value = '';
+          filterContent();
+        }
+      });
+
+      // Highlight active section in sidebar & mobile nav
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const id = entry.target.id;
+            navLinks.forEach((link) => {
+              link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+            });
+          });
+        }, { rootMargin: '-20% 0px -65% 0px' });
+
+        cards.forEach((card) => observer.observe(card));
+      }
+    })();
+  </script>
+</body>
+</html>
